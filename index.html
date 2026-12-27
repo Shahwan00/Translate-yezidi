@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akademiya Ezidi - تحويل الحروف إلى الإيزيدية</title>
+  <title>Ezidi Translate - تحويل الحروف إلى الإيزيدية</title>
+  <link rel="icon" type="image/webp" href="branding/logo.webp">
 
   <style>
     /* تعريف الخط المحلي المُنَزَّل */
@@ -26,12 +27,31 @@
       margin-bottom: 20px;
     }
 
+    .brand-symbols {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
     .brand-logo {
-      font-size: 50px;
-      line-height: 1;
-      margin-bottom: 5px;
-      color: #1c7ed6;
-      font-family: 'Noto Serif Yezidi', serif;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 3px 12px rgba(0,0,0,.15);
+    }
+
+    .brand-flag {
+      width: 88px;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.10);
     }
 
     .brand-name {
@@ -152,8 +172,11 @@
 <body>
 
   <div class="header-branding">
-    <div class="brand-logo">𒀭</div>
-    <h1 class="brand-name">Akademiya Ezidi</h1>
+    <div class="brand-symbols">
+      <img class="brand-logo" src="branding/launcher.png" alt="شعار الطاووس الإيزيدي">
+      <img class="brand-flag" src="branding/flag.webp" alt="العلم الإيزيدي">
+    </div>
+    <h1 class="brand-name" dir="ltr">Ezidi Translate</h1>
     <p class="subtitle">اكتب بالعربية أو (اللاتينية) للتحويل المباشر إلى الإيزيدية</p>
   </div>
 

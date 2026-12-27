@@ -21,11 +21,46 @@ jobs:
         run: |
           mkdir -p www
           cp index.html NotoSerifYezidi-Regular.ttf www/
+          mkdir -p www/branding
+          cp branding/flag.webp branding/logo.webp branding/launcher.png www/branding/
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Ezidi Translate" com.ezidi.translate --web-dir www
           npx cap add android
           npx cap sync android
+      - name: Apply Ezidi launcher branding and version
+        run: |
+          res=android/app/src/main/res
+          mkdir -p "$res/mipmap-xxxhdpi" "$res/mipmap-anydpi-v26" "$res/drawable-nodpi" "$res/values"
+          cp branding/launcher.png "$res/mipmap-xxxhdpi/ezidi_launcher.png"
+          cp branding/launcher-adaptive.png "$res/drawable-nodpi/ezidi_launcher_foreground.png"
+          cat > "$res/values/ezidi_launcher_colors.xml" <<'XML'
+          <resources>
+            <color name="ezidi_launcher_background">#07314c</color>
+          </resources>
+          XML
+          cat > "$res/mipmap-anydpi-v26/ezidi_launcher.xml" <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ezidi_launcher_background"/>
+            <foreground android:drawable="@drawable/ezidi_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          source = manifest.read_text()
+          for old in ('@mipmap/ic_launcher_round', '@mipmap/ic_launcher'):
+              assert old in source, f'Missing launcher resource: {old}'
+              source = source.replace(old, '@mipmap/ezidi_launcher')
+          manifest.write_text(source)
+          gradle = Path('android/app/build.gradle')
+          source = gradle.read_text()
+          source, n1 = re.subn(r'(?m)^([ \t]*versionCode\s+)\d+', r'\g<1>2', source)
+          source, n2 = re.subn(r'(?m)^([ \t]*versionName\s+)["\'][^"\']+["\']', r'\g<1>"1.0.1"', source)
+          assert n1 == n2 == 1, 'Android version fields not found'
+          gradle.write_text(source)
+          PY
       - name: Build test APK
         run: |
           cd android
@@ -33,5 +68,6 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Ezidi-Translate-1.0.0
+          name: Ezidi-Translate-1.0.1
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
