@@ -56,8 +56,8 @@ jobs:
           manifest.write_text(source)
           gradle = Path('android/app/build.gradle')
           source = gradle.read_text()
-          source, n1 = re.subn(r'(?m)^([ \t]*versionCode\s+)\d+', r'\g<1>2', source)
-          source, n2 = re.subn(r'(?m)^([ \t]*versionName\s+)["\'][^"\']+["\']', r'\g<1>"1.0.1"', source)
+          source, n1 = re.subn(r'(?m)^([ \t]*versionCode\s+)\d+', r'\g<1>3', source)
+          source, n2 = re.subn(r'(?m)^([ \t]*versionName\s+)["\'][^"\']+["\']', r'\g<1>"1.0.2"', source)
           assert n1 == n2 == 1, 'Android version fields not found'
           gradle.write_text(source)
           PY
@@ -68,6 +68,6 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Ezidi-Translate-1.0.1
+          name: Ezidi-Translate-1.0.2
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
