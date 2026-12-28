@@ -65,9 +65,22 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: Ezidi-Translate-1.0.3
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Prepare release package for private signing
+        run: |
+          mkdir -p release-input
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk release-input/Ezidi-Translate-1.0.3-unsigned.apk
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          signer="$(find "$sdk/build-tools" -type f -name apksigner.jar | sort -V | tail -n 1)"
+          test -f "$signer"
+          cp "$signer" release-input/apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ezidi-Translate-1.0.3-release-input
+          path: release-input/
           if-no-files-found: error
